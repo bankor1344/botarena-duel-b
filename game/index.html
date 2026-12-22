@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — replayable duel arena for autonomous bots</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <h1>BotArena</h1>
+  <p class="tagline">Sealed-bid delivery-order duels between autonomous bots.
+  30 orders, 24 capacity each, cost 3 per unit — lowest valid bid wins,
+  seats swap, same seed always replays identically.</p>
+  <nav>
+    <button class="tab active" data-screen="arena">Arena</button>
+    <button class="tab" data-screen="replay">Replay</button>
+    <button class="tab" data-screen="leaderboard">Leaderboard</button>
+    <button class="tab" data-screen="compare">Version comparison</button>
+    <button class="tab" data-screen="developer">Developer</button>
+  </nav>
+</header>
+
+<section id="screen-arena" class="screen active">
+  <div class="controls">
+    <label>Bot A <select id="bot-a"></select></label>
+    <label>Bot B <select id="bot-b"></select></label>
+    <label>Seed <input id="seed" type="number" value="42"></label>
+    <button id="btn-new">New duel</button>
+    <button id="btn-play">Play</button>
+    <button id="btn-back">Step back</button>
+    <button id="btn-step">Step forward</button>
+    <span id="arena-step-label"></span>
+  </div>
+  <p id="arena-meta" class="meta"></p>
+  <div id="arena-bots" class="bot-row"></div>
+  <p id="arena-verdict" class="verdict"></p>
+  <div id="arena-table"></div>
+</section>
+
+<section id="screen-replay" class="screen">
+  <div class="controls">
+    <label>Bot A <select id="replay-a"></select></label>
+    <label>Bot B <select id="replay-b"></select></label>
+    <label>Seed <input id="replay-seed" type="number" value="42"></label>
+    <label>Step to <input id="replay-step" type="number" value="18" min="0" max="60"></label>
+    <button id="btn-replay">Open replay</button>
+  </div>
+  <p id="replay-meta" class="meta"></p>
+  <div id="replay-table"></div>
+</section>
+
+<section id="screen-leaderboard" class="screen">
+  <p id="leaderboard-meta" class="meta"></p>
+  <div id="leaderboard-table"></div>
+</section>
+
+<section id="screen-compare" class="screen">
+  <div class="controls">
+    <label>Version X <select id="compare-x"></select></label>
+    <label>Version Y <select id="compare-y"></select></label>
+    <button id="btn-compare">Compare</button>
+  </div>
+  <p id="compare-meta" class="meta"></p>
+  <div id="compare-table"></div>
+  <h2>Orders where the result changed</h2>
+  <div id="compare-changed"></div>
+</section>
+
+<section id="screen-developer" class="screen">
+  <h2>Bot interface</h2>
+  <p>A bot is a JavaScript factory in <code>src/engine.js</code>:
+  <code>createBot(name, seed, seat)</code> returns
+  <code>{ name, bid(view) }</code>. On every order the engine calls
+  <code>bid(view)</code> with the visible state
+  <code>{ index, size, ceiling, cost, capacity, ordersLeft }</code> and the
+  bot returns one hidden integer bid, or <code>null</code> to pass. A bid is
+  valid only above <code>cost</code> (3 points per capacity unit), at most
+  <code>ceiling</code>, and with enough <code>capacity</code> left; invalid
+  bids count as a pass. To add a bot, write a factory like the reference
+  bots, register its name in <code>BOT_NAMES</code> and
+  <code>createBot</code>, and it appears in every screen. Bots must be
+  deterministic: derive any randomness from the seed (see
+  <code>makeRng</code> and Zufall-fix).</p>
+  <h2>Reference bots</h2>
+  <ul id="dev-bots"></ul>
+  <h2>Duel log export / import (JSON)</h2>
+  <p>Export writes the full duel log of the current arena duel. Import
+  replays the log through the engine from its seed and bots and verifies
+  the duel-log hash before opening it in the arena.</p>
+  <div class="controls">
+    <button id="btn-export">Export current duel</button>
+    <button id="btn-import">Import &amp; verify</button>
+    <span id="dev-status"></span>
+  </div>
+  <textarea id="dev-json" rows="14" spellcheck="false"
+    placeholder="Duel log JSON (botarena-duel/1)"></textarea>
+</section>
+
+<footer>
+  <p>Deterministic by construction: orders, bids and the duel-log hash depend
+  only on the seed and the two bots. No network, no accounts, no real money.</p>
+</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
